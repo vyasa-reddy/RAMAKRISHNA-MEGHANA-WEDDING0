@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Wedding Invitation</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cinzel, Playfair Display, Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tone.js for built-in Royal Ambient Music fallback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        royalMaroon: '#4A0404',
+                        royalMaroonDark: '#2E0202',
+                        royalGold: '#D4AF37',
+                        royalGoldLight: '#F3E5AB',
+                        royalIvory: '#FDFBF7',
+                        royalCream: '#F7F1E3',
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        playfair: ['Playfair Display', 'serif'],
+                        poppins: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #FDFBF7;
+            color: #3A1A1A;
+            overflow-x: hidden;
+        }
+
+        /* Ornate Gold Borders & Patterns */
+        .royal-border {
+            border: 2px solid #D4AF37;
+            box-shadow: 0 0 0 4px #FDFBF7, 0 0 0 6px rgba(212, 175, 55, 0.45);
+        }
+
+        .royal-border-dark {
+            border: 1.5px solid #D4AF37;
+            box-shadow: 0 0 0 4px #4A0404, 0 0 0 5px rgba(212, 175, 55, 0.4);
+        }
+
+        .gold-text-gradient {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA8018 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+            color: #2E0202;
+            transition: all 0.3s ease;
+        }
+        .gold-btn:hover {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Cover Reveal Transition */
+        #cover-screen {
+            transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.9s ease;
+        }
+        #cover-screen.revealed {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Wax Seal Pulse */
+        @keyframes sealPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.6); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(212, 175, 55, 0); }
+        }
+        .wax-seal {
+            animation: sealPulse 2.4s infinite;
+        }
+
+        /* Scroll Reveal Animation */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Bottom Sheet Animation */
+        .bottom-sheet-panel {
+            transform: translateY(100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .bottom-sheet-open .bottom-sheet-panel {
+            transform: translateY(0);
+        }
+
+        /* Subtle Mandala Background Pattern */
+        .bg-mandala {
+            background-image: radial-gradient(rgba(212, 175, 55, 0.12) 1.5px, transparent 1.5px), radial-gradient(rgba(74, 4, 4, 0.05) 1.5px, #FDFBF7 1.5px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #FDFBF7; }
+        ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-royalIvory text-[#3A1A1A] antialiased selection:bg-royalGold selection:text-royalMaroon">
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[90%] max-w-md pointer-events-none"></div>
+
+    <!-- ==================== FLOATING MUSIC CONTROL ==================== -->
+    <button id="music-toggle-btn" onclick="toggleMusic()" title="Play / Pause Music"
+        class="hidden fixed top-4 right-4 z-50 w-12 h-12 rounded-full bg-royalMaroon/90 text-royalGold border-2 border-royalGold shadow-xl flex items-center justify-center backdrop-blur-sm hover:scale-105 transition-transform">
+        <i id="music-icon" class="fa-solid fa-music text-lg"></i>
+    </button>
+    <!-- Hidden HTML5 Audio Player for Admin Custom MP3 -->
+    <audio id="bg-audio" loop preload="none"></audio>
+
+    <!-- ==================== LAYER 1 & 2: INTERACTIVE REVEAL COVER ==================== -->
+    <section id="cover-screen" class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-royalMaroonDark">
+        <!-- Layer 1: Full-screen Couple Portrait -->
+        <img id="cover-bg-img" 
+            src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1400&q=80" 
+            onerror="this.src='https://placehold.co/1200x1600/4A0404/D4AF37?text=Royal+Wedding'"
+            alt="Couple Portrait" 
+            class="absolute inset-0 w-full h-full object-cover object-center scale-105 filter brightness-75">
+        
+        <!-- Warm Royal Gradient Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-b from-royalMaroonDark/70 via-royalMaroon/50 to-royalMaroonDark/90"></div>
+
+        <!-- Layer 2: Ornate Royal Gold Crest/Frame -->
+        <div class="relative z-10 w-[90%] max-w-md mx-auto p-6 sm:p-10 rounded-3xl bg-royalMaroon/65 backdrop-blur-md royal-border-dark text-center text-royalIvory shadow-2xl">
+            <div class="text-royalGold text-xs sm:text-sm tracking-[0.25em] uppercase font-cinzel mb-2">
+                <i class="fa-solid fa-om mr-1"></i> Shubh Vivah <i class="fa-solid fa-om ml-1"></i>
+            </div>
+            <p class="text-royalGoldLight/90 text-xs sm:text-sm italic font-playfair mb-4">
+                Together with their families
+            </p>
+
+            <!-- Decorative Divider -->
+            <div class="flex items-center justify-center gap-3 my-3">
+                <span class="h-[1px] w-12 bg-gradient-to-r from-transparent to-royalGold"></span>
+                <i class="fa-solid fa-crown text-royalGold text-sm"></i>
+                <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-royalGold"></span>
+            </div>
+
+            <!-- Bride & Groom Names -->
+            <h1 id="cover-couple-names" class="font-cinzel text-3xl sm:text-5xl font-bold gold-text-gradient leading-tight my-3 drop-shadow">
+                Aarav & Ananya
+            </h1>
+
+            <p id="cover-wedding-date" class="font-playfair text-base sm:text-lg text-royalGoldLight tracking-wide mb-8">
+                Sunday, 14th December 2026
+            </p>
+
+            <!-- Interactive Royal Wax Seal Button -->
+            <div class="flex flex-col items-center">
+                <button onclick="revealInvitation()" 
+                    class="wax-seal group relative w-24 h-24 rounded-full bg-gradient-to-br from-[#8B0000] via-[#5E0404] to-[#2E0202] border-4 border-royalGold shadow-2xl flex flex-col items-center justify-center cursor-pointer focus:outline-none">
+                    <span class="font-cinzel text-royalGold text-xl font-bold tracking-wider group-hover:scale-110 transition-transform">OPEN</span>
+                    <i class="fa-solid fa-envelope-open-text text-royalGoldLight text-xs mt-1"></i>
+                </button>
+                <span class="mt-4 text-xs uppercase tracking-[0.2em] text-royalGoldLight/90 font-medium animate-pulse">
+                    Tap Wax Seal to Reveal Invitation
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN INVITATION CONTENT ==================== -->
+    <main id="main-invitation" class="hidden min-h-screen bg-mandala">
+
+        <!-- HERO / COUPLE WELCOME SECTION -->
+        <section class="relative bg-royalMaroon text-royalIvory pt-16 pb-20 px-4 sm:px-6 overflow-hidden">
+            <div class="max-w-4xl mx-auto text-center relative z-10">
+                <p class="font-cinzel text-royalGold text-xs sm:text-sm tracking-[0.3em] uppercase mb-3">
+                    ॥ श्री गणेशाय नमः ॥
+                </p>
+                <h2 id="hero-couple-names" class="font-cinzel text-4xl sm:text-6xl font-bold gold-text-gradient mb-3">
+                    Aarav & Ananya
+                </h2>
+                <p id="hero-wedding-date" class="font-playfair text-lg sm:text-xl text-royalGoldLight mb-8">
+                    Sunday, 14th December 2026
+                </p>
+
+                <!-- Couple Portrait Card -->
+                <div class="relative max-w-md mx-auto mb-8">
+                    <div class="rounded-3xl overflow-hidden royal-border-dark shadow-2xl aspect-[4/3]">
+                        <img id="hero-couple-photo" 
+                            src="https://images.unsplash.com/photo-1610173827002-62c0f1f05d04?auto=format&fit=crop&w=1000&q=80" 
+                            onerror="this.src='https://placehold.co/800x600/4A0404/D4AF37?text=Bride+%26+Groom'"
+                            alt="Bride and Groom" 
+                            class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <!-- Welcome Quote -->
+                <div class="max-w-2xl mx-auto bg-royalMaroonDark/60 border border-royalGold/40 rounded-2xl p-6 sm:p-8 backdrop-blur-sm">
+                    <i class="fa-solid fa-quote-left text-royalGold/60 text-2xl mb-2"></i>
+                    <p id="hero-welcome-quote" class="font-playfair italic text-base sm:text-lg text-royalIvory/95 leading-relaxed">
+                        "With the blessings of our elders and the warmth of our loved ones, we joyfully invite you to celebrate the beginning of our forever. Your presence and blessings will make our special day truly unforgettable."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAMILY REVEAL SECTION -->
+        <section class="py-16 px-4 sm:px-6 max-w-6xl mx-auto fade-up">
+            <div class="text-center mb-12">
+                <span class="text-royalGold font-cinzel text-xs tracking-[0.25em] uppercase font-semibold">Our Pillars of Love</span>
+                <h3 class="font-cinzel text-3xl sm:text-4xl font-bold text-royalMaroon mt-1">Meet Our Families</h3>
+                <div class="w-24 h-1 bg-royalGold mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <!-- Groom's Family -->
+                <div class="bg-white/90 rounded-3xl p-6 sm:p-8 royal-border shadow-lg">
+                    <h4 class="font-cinzel text-xl sm:text-2xl font-bold text-royalMaroon text-center mb-6 pb-3 border-b border-royalGold/30">
+                        <i class="fa-solid fa-crown text-royalGold mr-2 text-base"></i>Groom's Family
+                    </h4>
+                    <div id="groom-family-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-6 justify-items-center">
+                        <!-- Dynamically Populated -->
+                    </div>
+                </div>
+
+                <!-- Bride's Family -->
+                <div class="bg-white/90 rounded-3xl p-6 sm:p-8 royal-border shadow-lg">
+                    <h4 class="font-cinzel text-xl sm:text-2xl font-bold text-royalMaroon text-center mb-6 pb-3 border-b border-royalGold/30">
+                        <i class="fa-solid fa-crown text-royalGold mr-2 text-base"></i>Bride's Family
+                    </h4>
+                    <div id="bride-family-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-6 justify-items-center">
+                        <!-- Dynamically Populated -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VENUE & EVENT SCHEDULE SECTION -->
+        <section class="py-16 px-4 sm:px-6 bg-royalCream/80 border-y border-royalGold/30 fade-up">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-12">
+                    <span class="text-royalGold font-cinzel text-xs tracking-[0.25em] uppercase font-semibold">Celebration Itinerary</span>
+                    <h3 class="font-cinzel text-3xl sm:text-4xl font-bold text-royalMaroon mt-1">Events & Venues</h3>
+                    <div class="w-24 h-1 bg-royalGold mx-auto mt-3 rounded-full"></div>
+                </div>
+
+                <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                    <!-- Dynamically Populated -->
+                </div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE RSVP POLL SECTION -->
+        <section id="rsvp-section" class="py-16 px-4 sm:px-6 max-w-4xl mx-auto fade-up">
+            <div class="bg-royalMaroon text-royalIvory rounded-3xl p-8 sm:p-12 royal-border-dark shadow-2xl text-center relative overflow-hidden">
+                <span class="text-royalGold font-cinzel text-xs tracking-[0.25em] uppercase">Kindly Respond</span>
+                <h3 class="font-cinzel text-3xl sm:text-4xl font-bold gold-text-gradient mt-2 mb-3">
+                    Will You Be Joining Us?
+                </h3>
+                <p class="text-royalGoldLight/90 text-sm sm:text-base max-w-lg mx-auto mb-8">
+                    Please let us know if you can grace the occasion with your presence so we can arrange everything warmly for you.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="openRsvpYesSheet()" 
+                        class="w-full sm:w-auto px-8 py-4 rounded-2xl gold-btn font-cinzel font-bold text-base shadow-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check-circle"></i> Yes, I'll be there!
+                    </button>
+                    <button onclick="openRsvpNoModal()" 
+                        class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-royalMaroonDark border-2 border-royalGold/70 text-royalGoldLight hover:bg-royalGold/10 font-cinzel font-semibold text-base transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-heart"></i> Sorry, can't make it
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- WEDDING GIFT BUCKET LIST (REGISTRY) SECTION -->
+        <section id="registry-section" class="py-16 px-4 sm:px-6 max-w-6xl mx-auto fade-up">
+            <div class="text-center mb-10">
+                <span class="text-royalGold font-cinzel text-xs tracking-[0.25em] uppercase font-semibold">Bless Our New Home</span>
+                <h3 class="font-cinzel text-3xl sm:text-4xl font-bold text-royalMaroon mt-1">Wedding Gift Bucket List</h3>
+                <p class="text-gray-600 text-sm sm:text-base max-w-2xl mx-auto mt-2">
+                    Your presence is the greatest gift! If you wish to contribute towards setting up our new home, you may sponsor an item in full or contribute any amount of your choice.
+                </p>
+                <div class="w-24 h-1 bg-royalGold mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <div id="bucket-list-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically Populated -->
+            </div>
+        </section>
+
+        <!-- INVITATION FOOTER -->
+        <footer class="bg-royalMaroonDark text-royalIvory pt-14 pb-8 px-4 sm:px-6 border-t-4 border-royalGold">
+            <div class="max-w-4xl mx-auto text-center">
+                <i class="fa-solid fa-hands-praying text-royalGold text-3xl mb-3"></i>
+                <h4 class="font-cinzel text-xl sm:text-2xl text-royalGold font-bold mb-2">Invited With Love By</h4>
+                <p id="footer-hosts-note" class="font-playfair text-royalGoldLight/90 text-base sm:text-lg max-w-xl mx-auto mb-6">
+                    The Sharma & Reddy Families — We eagerly await to welcome you with traditional hospitality, music, and joy.
+                </p>
+
+                <div class="border-t border-royalGold/20 pt-6 mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-royalGoldLight/60">
+                    <p>© 2026 Royal Digital Wedding Invitation. Made with Love.</p>
+                    <button onclick="openAdminLoginModal()" 
+                        class="flex items-center gap-1.5 text-royalGoldLight/60 hover:text-royalGold transition px-3 py-1.5 rounded-lg hover:bg-white/5">
+                        <i class="fa-solid fa-shield-halved"></i> Admin Login
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ==================== RSVP "YES" BOTTOM SHEET ==================== -->
+    <div id="rsvp-yes-modal" class="fixed inset-0 z-[60] hidden items-end justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bottom-sheet-panel w-full max-w-lg bg-royalIvory rounded-t-3xl p-6 sm:p-8 border-t-4 border-royalGold shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h4 class="font-cinzel text-xl sm:text-2xl font-bold text-royalMaroon">We're Excited to See You!</h4>
+                <button onclick="closeModal('rsvp-yes-modal')" class="w-9 h-9 rounded-full bg-royalCream text-royalMaroon hover:bg-royalGold/20 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="rsvp-yes-form" onsubmit="submitRsvpYes(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-royalMaroon mb-1">Your Full Name *</label>
+                    <input type="text" id="rsvp-name" required placeholder="e.g., Rajesh Kumar"
+                        class="w-full px-4 py-3 rounded-xl border border-royalGold/50 bg-white focus:outline-none focus:ring-2 focus:ring-royalGold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-royalMaroon mb-1">Phone Number (WhatsApp) *</label>
+                    <input type="tel" id="rsvp-phone" required placeholder="e.g., 9876543210"
+                        class="w-full px-4 py-3 rounded-xl border border-royalGold/50 bg-white focus:outline-none focus:ring-2 focus:ring-royalGold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-royalMaroon mb-2">Number of Attendees *</label>
+                    <div class="grid grid-cols-6 gap-2" id="headcount-buttons">
+                        <button type="button" onclick="selectHeadcount(1)" data-count="1" class="hc-btn py-2.5 rounded-xl border-2 border-royalGold bg-royalMaroon text-royalGold font-bold">1</button>
+                        <button type="button" onclick="selectHeadcount(2)" data-count="2" class="hc-btn py-2.5 rounded-xl border border-royalGold/50 bg-white text-royalMaroon font-semibold hover:bg-royalCream">2</button>
+                        <button type="button" onclick="selectHeadcount(3)" data-count="3" class="hc-btn py-2.5 rounded-xl border border-royalGold/50 bg-white text-royalMaroon font-semibold hover:bg-royalCream">3</button>
+                        <button type="button" onclick="selectHeadcount(4)" data-count="4" class="hc-btn py-2.5 rounded-xl border border-royalGold/50 bg-white text-royalMaroon font-semibold hover:bg-royalCream">4</button>
+                        <button type="button" onclick="selectHeadcount(5)" data-count="5" class="hc-btn py-2.5 rounded-xl border border-royalGold/50 bg-white text-royalMaroon font-semibold hover:bg-royalCream">5</button>
+                        <button type="button" onclick="selectHeadcount(6)" data-count="6" class="hc-btn py-2.5 rounded-xl border border-royalGold/50 bg-white text-royalMaroon font-semibold hover:bg-royalCream">6+</button>
+                    </div>
+                    <input type="hidden" id="rsvp-headcount" value="1">
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl gold-btn font-cinzel font-bold text-base shadow-md mt-2">
+                    Confirm Attendance
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== RSVP "NO" CHOICE MODAL ==================== -->
+    <div id="rsvp-no-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md bg-royalIvory rounded-3xl p-6 sm:p-8 royal-border shadow-2xl text-center">
+            <div class="flex justify-end">
+                <button onclick="closeModal('rsvp-no-modal')" class="w-8 h-8 rounded-full bg-royalCream text-royalMaroon flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <i class="fa-solid fa-envelope-open-text text-royalGold text-4xl mb-3"></i>
+            <h4 class="font-cinzel text-2xl font-bold text-royalMaroon mb-2">We Will Miss You!</h4>
+            <p class="text-sm text-gray-600 mb-6">Would you like to send your heartfelt blessings or a wedding gift to the couple?</p>
+            <div class="space-y-3">
+                <button onclick="closeModal('rsvp-no-modal'); openBlessingsModal();" 
+                    class="w-full py-3.5 rounded-xl bg-royalMaroon text-royalGold font-cinzel font-bold hover:bg-royalMaroonDark transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-hands-praying"></i> Send Blessings
+                </button>
+                <button onclick="closeModal('rsvp-no-modal'); openGiftModal(null, 'General Wedding Gift', 0);" 
+                    class="w-full py-3.5 rounded-xl gold-btn font-cinzel font-bold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-gift"></i> Send a Wedding Gift
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BLESSINGS MODAL ==================== -->
+    <div id="blessings-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md bg-royalIvory rounded-3xl p-6 sm:p-8 royal-border shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h4 class="font-cinzel text-xl font-bold text-royalMaroon">Send Your Blessings</h4>
+                <button onclick="closeModal('blessings-modal')" class="w-8 h-8 rounded-full bg-royalCream text-royalMaroon flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="submitBlessing(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Your Name *</label>
+                    <input type="text" id="blessing-name" required placeholder="Your Name"
+                        class="w-full px-4 py-3 rounded-xl border border-royalGold/50 bg-white focus:outline-none focus:ring-2 focus:ring-royalGold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Heartfelt Message *</label>
+                    <textarea id="blessing-message" rows="4" required placeholder="Wishing you a lifetime of love and happiness..."
+                        class="w-full px-4 py-3 rounded-xl border border-royalGold/50 bg-white focus:outline-none focus:ring-2 focus:ring-royalGold"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl gold-btn font-cinzel font-bold">
+                    Send Blessings
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== GIFT & UPI PAYMENT MODAL ==================== -->
+    <div id="gift-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-royalIvory rounded-3xl p-6 sm:p-7 royal-border shadow-2xl my-auto">
+            <div class="flex items-center justify-between mb-3">
+                <h4 id="gift-modal-title" class="font-cinzel text-xl font-bold text-royalMaroon">Send a Wedding Gift</h4>
+                <button onclick="closeModal('gift-modal')" class="w-8 h-8 rounded-full bg-royalCream text-royalMaroon flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Full vs Partial Toggle (Shown only for Bucket List items) -->
+            <div id="gift-mode-toggle" class="hidden grid-cols-2 gap-2 mb-4">
+                <button type="button" id="btn-sponsor-full" onclick="setGiftMode('full')" 
+                    class="py-2 px-3 rounded-xl text-xs font-bold border-2 border-royalGold bg-royalMaroon text-royalGold">
+                    Sponsor Full Item
+                </button>
+                <button type="button" id="btn-sponsor-partial" onclick="setGiftMode('partial')" 
+                    class="py-2 px-3 rounded-xl text-xs font-semibold border border-royalGold/50 bg-white text-royalMaroon">
+                    Contribute Partially
+                </button>
+            </div>
+
+            <form onsubmit="submitGiftContribution(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Your Name *</label>
+                    <input type="text" id="gift-sender-name" required placeholder="e.g., Priya & Family"
+                        class="w-full px-4 py-2.5 rounded-xl border border-royalGold/50 bg-white focus:outline-none focus:ring-2 focus:ring-royalGold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Contribution Amount (₹ INR) *</label>
+                    <input type="number" id="gift-amount" min="1" required placeholder="e.g., 5001" oninput="updateUpiQr()"
+                        class="w-full px-4 py-2.5 rounded-xl border border-royalGold/50 bg-white font-semibold text-royalMaroon focus:outline-none focus:ring-2 focus:ring-royalGold">
+                </div>
+
+                <!-- Dynamic UPI QR Code Card -->
+                <div class="bg-white rounded-2xl p-4 border border-royalGold/40 text-center">
+                    <p class="text-xs font-semibold text-royalMaroon mb-2">Scan with any UPI App (GPay / PhonePe / Paytm)</p>
+                    <div class="w-40 h-40 mx-auto bg-royalCream rounded-xl p-2 flex items-center justify-center border border-royalGold/30">
+                        <img id="upi-qr-img" src="" alt="UPI QR Code" class="w-full h-full object-contain rounded"
+                            onerror="this.src='https://placehold.co/200x200/FDFBF7/4A0404?text=UPI+QR'">
+                    </div>
+                    <div class="mt-3 flex items-center justify-center gap-2 bg-royalCream px-3 py-2 rounded-xl">
+                        <span id="display-upi-id" class="text-xs font-mono font-semibold text-royalMaroon truncate">wedding@upi</span>
+                        <button type="button" onclick="copyUpiId()" class="text-xs bg-royalMaroon text-royalGold px-2.5 py-1 rounded-lg hover:bg-royalMaroonDark">
+                            <i class="fa-regular fa-copy mr-1"></i>Copy
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl gold-btn font-cinzel font-bold text-sm shadow-md">
+                    <i class="fa-solid fa-circle-check mr-1"></i> I Have Paid / Confirm Contribution
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN LOGIN MODAL ==================== -->
+    <div id="admin-login-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm bg-royalIvory rounded-3xl p-6 sm:p-8 royal-border shadow-2xl text-center">
+            <div class="flex justify-end">
+                <button onclick="closeModal('admin-login-modal')" class="w-8 h-8 rounded-full bg-royalCream text-royalMaroon flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-royalMaroon text-royalGold mx-auto flex items-center justify-center mb-3">
+                <i class="fa-solid fa-lock text-xl"></i>
+            </div>
+            <h4 class="font-cinzel text-2xl font-bold text-royalMaroon">Admin Access</h4>
+            <p class="text-xs text-gray-500 mt-1 mb-5">Enter Admin PIN to open the dashboard.<br><span class="font-semibold text-royalMaroon">(Default PIN: 1234)</span></p>
+            <form onsubmit="verifyAdminPin(event)" class="space-y-4">
+                <input type="password" id="admin-pin-input" required placeholder="Enter PIN" maxlength="8"
+                    class="w-full text-center tracking-[0.5em] text-xl font-bold px-4 py-3 rounded-xl border border-royalGold bg-white focus:outline-none focus:ring-2 focus:ring-royalGold">
+                <button type="submit" class="w-full py-3 rounded-xl gold-btn font-cinzel font-bold">
+                    Unlock Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN DASHBOARD OVERLAY ==================== -->
+    <div id="admin-dashboard" class="fixed inset-0 z-[80] hidden bg-royalIvory overflow-y-auto">
+        <!-- Admin Top Bar -->
+        <header class="sticky top-0 z-20 bg-royalMaroon text-royalIvory px-4 sm:px-8 py-4 border-b-2 border-royalGold flex items-center justify-between shadow-lg">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-crown text-royalGold text-xl"></i>
+                <div>
+                    <h2 class="font-cinzel font-bold text-lg sm:text-xl text-royalGold leading-tight">Wedding Admin Dashboard</h2>
+                    <p class="text-[11px] text-royalGoldLight/70">Real-time Monitor & Content Manager</p>
+                </div>
+            </div>
+            <button onclick="closeAdminDashboard()" class="px-4 py-2 rounded-xl bg-royalMaroonDark border border-royalGold/60 text-royalGold text-xs sm:text-sm font-semibold hover:bg-royalGold hover:text-royalMaroon transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Back to Invitation
+            </button>
+        </header>
+
+        <div class="max-w-7xl mx-auto p-4 sm:p-8 space-y-8">
+            <!-- KPI Overview Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-royalGold/40 shadow-sm">
+                    <p class="text-xs uppercase tracking-wider text-gray-500 font-semibold">Confirmed Guests</p>
+                    <p id="kpi-guests" class="font-cinzel text-3xl font-bold text-royalMaroon mt-1">0</p>
+                    <span class="text-[11px] text-green-600 font-medium">Total Headcount</span>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-royalGold/40 shadow-sm">
+                    <p class="text-xs uppercase tracking-wider text-gray-500 font-semibold">RSVP Responses</p>
+                    <p id="kpi-rsvps" class="font-cinzel text-3xl font-bold text-royalMaroon mt-1">0</p>
+                    <span class="text-[11px] text-gray-500 font-medium">Yes & No Combined</span>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-royalGold/40 shadow-sm">
+                    <p class="text-xs uppercase tracking-wider text-gray-500 font-semibold">Total Blessings</p>
+                    <p id="kpi-blessings" class="font-cinzel text-3xl font-bold text-royalMaroon mt-1">0</p>
+                    <span class="text-[11px] text-amber-600 font-medium">Heartfelt Wishes</span>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-royalGold/40 shadow-sm">
+                    <p class="text-xs uppercase tracking-wider text-gray-500 font-semibold">Total Gifts Received</p>
+                    <p id="kpi-gifts" class="font-cinzel text-3xl font-bold text-royalMaroon mt-1">₹0</p>
+                    <span class="text-[11px] text-emerald-600 font-medium">Registry + General</span>
+                </div>
+            </div>
+
+            <!-- Admin Tabs Navigation -->
+            <div class="flex flex-wrap gap-2 border-b border-royalGold/30 pb-3">
+                <button onclick="switchAdminTab('tab-guests')" id="btn-tab-guests" class="admin-tab-btn px-5 py-2.5 rounded-xl font-semibold text-sm bg-royalMaroon text-royalGold">
+                    <i class="fa-solid fa-users mr-1.5"></i> Guests & RSVPs
+                </button>
+                <button onclick="switchAdminTab('tab-gifts')" id="btn-tab-gifts" class="admin-tab-btn px-5 py-2.5 rounded-xl font-semibold text-sm bg-white text-royalMaroon border border-royalGold/40">
+                    <i class="fa-solid fa-gift mr-1.5"></i> Gifts & Bucket List
+                </button>
+                <button onclick="switchAdminTab('tab-media')" id="btn-tab-media" class="admin-tab-btn px-5 py-2.5 rounded-xl font-semibold text-sm bg-white text-royalMaroon border border-royalGold/40">
+                    <i class="fa-solid fa-sliders mr-1.5"></i> Media & Content
+                </button>
+            </div>
+
+            <!-- TAB 1: GUEST & RSVP MONITOR -->
+            <div id="tab-guests" class="admin-tab-content space-y-6">
+                <div class="bg-white rounded-2xl p-5 border border-royalGold/40 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <h3 class="font-cinzel text-lg font-bold text-royalMaroon">RSVP Responses</h3>
+                        <input type="text" id="rsvp-search" oninput="renderAdminTables()" placeholder="Search guest name or phone..."
+                            class="px-4 py-2 rounded-xl border border-royalGold/50 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-royalGold">
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-royalCream text-royalMaroon font-semibold">
+                                <tr>
+                                    <th class="p-3 rounded-tl-xl">Name</th>
+                                    <th class="p-3">Status</th>
+                                    <th class="p-3">Headcount</th>
+                                    <th class="p-3">Phone</th>
+                                    <th class="p-3 rounded-tr-xl">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-rsvp-tbody" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-royalGold/40 shadow-sm">
+                    <h3 class="font-cinzel text-lg font-bold text-royalMaroon mb-4">Blessings & Wishes</h3>
+                    <div id="admin-blessings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: GIFT & BUCKET LIST MONITOR -->
+            <div id="tab-gifts" class="admin-tab-content hidden space-y-6">
+                <!-- UPI ID Setting -->
+                <div class="bg-white rounded-2xl p-5 border border-royalGold/40 shadow-sm flex flex-col sm:flex-row items-end gap-4">
+                    <div class="w-full sm:flex-1">
+                        <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Active UPI ID for Gift Payments</label>
+                        <input type="text" id="admin-upi-input" placeholder="e.g., aaravananya@okaxis"
+                            class="w-full px-4 py-2.5 rounded-xl border border-royalGold/50 text-sm">
+                    </div>
+                    <button onclick="saveUpiSetting()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl gold-btn font-bold text-sm">
+                        Update UPI ID
+                    </button>
+                </div>
+
+                <!-- Contributions Table -->
+                <div class="bg-white rounded-2xl p-5 border border-royalGold/40 shadow-sm">
+                    <h3 class="font-cinzel text-lg font-bold text-royalMaroon mb-4">Gift Contributions Log</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-royalCream text-royalMaroon font-semibold">
+                                <tr>
+                                    <th class="p-3 rounded-tl-xl">Guest Name</th>
+                                    <th class="p-3">Amount (₹)</th>
+                                    <th class="p-3">For Item / Gift</th>
+                                    <th class="p-3 rounded-tr-xl">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-gifts-tbody" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Manage Bucket List Items -->
+                <div class="bg-white rounded-2xl p-5 border border-royalGold/40 shadow-sm">
+                    <h3 class="font-cinzel text-lg font-bold text-royalMaroon mb-4">Manage Bucket List Items</h3>
+                    <form onsubmit="addBucketItem(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6">
+                        <input type="text" id="new-item-name" required placeholder="Item Name (e.g., Espresso Machine)" class="px-3 py-2 rounded-xl border border-royalGold/50 text-sm">
+                        <input type="number" id="new-item-price" required min="100" placeholder="Target ₹ (e.g., 20000)" class="px-3 py-2 rounded-xl border border-royalGold/50 text-sm">
+                        <input type="text" id="new-item-desc" placeholder="Short description" class="px-3 py-2 rounded-xl border border-royalGold/50 text-sm">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-royalMaroon text-royalGold font-semibold text-sm hover:bg-royalMaroonDark">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Item
+                        </button>
+                    </form>
+                    <div id="admin-bucket-list" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: MEDIA & CONTENT MANAGER -->
+            <div id="tab-media" class="admin-tab-content hidden space-y-6">
+                <!-- Basic Details & Cover Photo -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-royalGold/40 shadow-sm space-y-4">
+                    <h3 class="font-cinzel text-lg font-bold text-royalMaroon">Couple Details, Cover & Music</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Couple Names</label>
+                            <input type="text" id="edit-couple-names" class="w-full px-3 py-2 rounded-xl border border-royalGold/50 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Wedding Date</label>
+                            <input type="text" id="edit-wedding-date" class="w-full px-3 py-2 rounded-xl border border-royalGold/50 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Welcome Quote</label>
+                            <textarea id="edit-welcome-quote" rows="2" class="w-full px-3 py-2 rounded-xl border border-royalGold/50 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Cover Photo URL (or Upload)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="edit-cover-photo" class="flex-1 px-3 py-2 rounded-xl border border-royalGold/50 text-sm">
+                                <label class="px-3 py-2 rounded-xl bg-royalCream border border-royalGold text-xs font-semibold text-royalMaroon cursor-pointer flex items-center">
+                                    <i class="fa-solid fa-upload mr-1"></i> File
+                                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'edit-cover-photo')">
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Couple Portrait URL (or Upload)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="edit-couple-photo" class="flex-1 px-3 py-2 rounded-xl border border-royalGold/50 text-sm">
+                                <label class="px-3 py-2 rounded-xl bg-royalCream border border-royalGold text-xs font-semibold text-royalMaroon cursor-pointer flex items-center">
+                                    <i class="fa-solid fa-upload mr-1"></i> File
+                                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'edit-couple-photo')">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Background Music MP3 URL (Leave blank for built-in Royal Synth)</label>
+                            <input type="text" id="edit-music-url" placeholder="https://example.com/wedding-shehnai.mp3" class="w-full px-3 py-2 rounded-xl border border-royalGold/50 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold uppercase text-royalMaroon mb-1">Footer Hosts Note</label>
+                            <input type="text" id="edit-hosts-note" class="w-full px-3 py-2 rounded-xl border border-royalGold/50 text-sm">
+                        </div>
+                    </div>
+                    <button onclick="saveMainSettings()" class="px-6 py-2.5 rounded-xl gold-btn font-bold text-sm">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Save General Settings
+                    </button>
+                </div>
+
+                <!-- Family Photos Editor -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-royalGold/40 shadow-sm space-y-4">
+                    <h3 class="font-cinzel text-lg font-bold text-royalMaroon">Family Members Manager</h3>
+                    <div id="admin-family-editor" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    <button onclick="saveFamilySettings()" class="px-6 py-2.5 rounded-xl gold-btn font-bold text-sm">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Save Family Updates
+                    </button>
+                </div>
+
+                <!-- Events & Venues Editor -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-royalGold/40 shadow-sm space-y-4">
+                    <h3 class="font-cinzel text-lg font-bold text-royalMaroon">Events & Venue Details</h3>
+                    <div id="admin-events-editor" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    <button onclick="saveEventsSettings()" class="px-6 py-2.5 rounded-xl gold-btn font-bold text-sm">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Save Event Updates
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE & APPLICATION SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment Config
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'royal-wedding-default';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // Default Wedding Data (Used initially & seeded to Firestore if empty)
+        const DEFAULT_SETTINGS = {
+            coupleNames: "Aarav & Ananya",
+            weddingDate: "Sunday, 14th December 2026",
+            welcomeQuote: "With the blessings of our elders and the warmth of our loved ones, we joyfully invite you to celebrate the beginning of our forever. Your presence and blessings will make our special day truly unforgettable.",
+            coverPhoto: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1400&q=80",
+            couplePhoto: "https://images.unsplash.com/photo-1610173827002-62c0f1f05d04?auto=format&fit=crop&w=1000&q=80",
+            upiId: "aaravananya@okaxis",
+            musicUrl: "",
+            hostsNote: "The Sharma & Reddy Families — We eagerly await to welcome you with traditional hospitality, music, and joy.",
+            familyMembers: [
+                { side: "groom", name: "Sri Ramesh Sharma", relation: "Groom's Father", photo: "https://placehold.co/300x300/4A0404/D4AF37?text=Father" },
+                { side: "groom", name: "Smt. Lakshmi Sharma", relation: "Groom's Mother", photo: "https://placehold.co/300x300/4A0404/D4AF37?text=Mother" },
+                { side: "groom", name: "Meera Sharma", relation: "Groom's Sister", photo: "https://placehold.co/300x300/4A0404/D4AF37?text=Sister" },
+                { side: "bride", name: "Sri Venkat Reddy", relation: "Bride's Father", photo: "https://placehold.co/300x300/4A0404/D4AF37?text=Father" },
+                { side: "bride", name: "Smt. Padma Reddy", relation: "Bride's Mother", photo: "https://placehold.co/300x300/4A0404/D4AF37?text=Mother" },
+                { side: "bride", name: "Karthik Reddy", relation: "Bride's Brother", photo: "https://placehold.co/300x300/4A0404/D4AF37?text=Brother" }
+            ],
+            events: [
+                { title: "Haldi Ceremony", date: "Saturday, 13th Dec 2026", time: "10:00 AM - 1:00 PM", lunch: "Traditional Lunch: 1:00 PM onwards", venue: "Royal Courtyard Lawns", address: "Jubilee Hills, Hyderabad", mapUrl: "https://maps.google.com/?q=Jubilee+Hills+Hyderabad" },
+                { title: "Sangeet & Cocktail", date: "Saturday, 13th Dec 2026", time: "7:00 PM - 11:00 PM", lunch: "Gala Dinner: 8:30 PM onwards", venue: "Grand Ballroom, Taj Palace", address: "Banjara Hills, Hyderabad", mapUrl: "https://maps.google.com/?q=Banjara+Hills+Hyderabad" },
+                { title: "Sumuhurtham (Wedding)", date: "Sunday, 14th Dec 2026", time: "10:35 AM (Abhijit Lagnam)", lunch: "Wedding Feast: 12:30 PM - 3:00 PM", venue: "Sri Venkateswara Royal Mandapam", address: "Hi-Tech City, Hyderabad", mapUrl: "https://maps.google.com/?q=Hitech+City+Hyderabad" },
+                { title: "Grand Reception", date: "Sunday, 14th Dec 2026", time: "7:00 PM onwards", lunch: "Royal Buffet Dinner: 8:00 PM onwards", venue: "The Heritage Pavilion", address: "Gachibowli, Hyderabad", mapUrl: "https://maps.google.com/?q=Gachibowli+Hyderabad" }
+            ]
+        };
+
+        const DEFAULT_BUCKET_LIST = [
+            { name: "Double Door Refrigerator", targetAmount: 35000, icon: "fa-snowflake", description: "Frost-free smart inverter refrigerator for our new kitchen." },
+            { name: "Front Load Washing Machine", targetAmount: 25000, icon: "fa-shirt", description: "Fully automatic washing machine with steam care." },
+            { name: "55\" 4K Smart TV", targetAmount: 45000, icon: "fa-tv", description: "For cozy movie nights in our living room." },
+            { name: "Convection Microwave Oven", targetAmount: 15000, icon: "fa-fire-burner", description: "For baking and quick everyday cooking." },
+            { name: "1.5 Ton Inverter Split AC", targetAmount: 40000, icon: "fa-wind", description: "Keeping our new home cool and comfortable." }
+        ];
+
+        // In-Memory State (Synced with Firestore)
+        let appSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+        let rsvpsData = [];
+        let blessingsData = [];
+        let giftsData = [];
+        let bucketListData = [];
+
+        // Active Gift Modal State
+        let activeGiftItemId = null;
+        let activeGiftItemName = "General Wedding Gift";
+        let activeGiftRemaining = 0;
+
+        // Music State
+        let isMusicPlaying = false;
+        let toneLoop = null;
+        let toneSynth = null;
+
+        // ==================== INITIALIZE FIREBASE ====================
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                console.warn("Firebase config not found. Running in local demo mode.");
+                bucketListData = DEFAULT_BUCKET_LIST.map((item, idx) => ({ id: 'local-' + idx, ...item }));
+                renderAll();
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // RULE 3: Auth BEFORE any Firestore queries
+                if (initialAuthToken) {
+                    const cred = await signInWithCustomToken(auth, initialAuthToken);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                setupRealtimeListeners();
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                showToast("Running in offline mode.", "error");
+                bucketListData = DEFAULT_BUCKET_LIST.map((item, idx) => ({ id: 'local-' + idx, ...item }));
+                renderAll();
+            }
+        }
+
+        function setupRealtimeListeners() {
+            if (!currentUser || !db) return;
+
+            // 1. Settings Listener
+            const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main');
+            onSnapshot(settingsRef, (snap) => {
+                if (snap.exists()) {
+                    appSettings = { ...DEFAULT_SETTINGS, ...snap.data() };
+                } else {
+                    setDoc(settingsRef, DEFAULT_SETTINGS).catch(e => console.error("Seed settings err:", e));
+                }
+                renderSettingsUI();
+            }, (err) => console.error("Settings snapshot error:", err));
+
+            // 2. RSVPs Listener
+            const rsvpsRef = collection(db, 'artifacts', appId, 'public', 'data', 'rsvps');
+            onSnapshot(rsvpsRef, (snap) => {
+                rsvpsData = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                renderAdminTables();
+            }, (err) => console.error("RSVPs snapshot error:", err));
+
+            // 3. Blessings Listener
+            const blessingsRef = collection(db, 'artifacts', appId, 'public', 'data', 'blessings');
+            onSnapshot(blessingsRef, (snap) => {
+                blessingsData = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                renderAdminTables();
+            }, (err) => console.error("Blessings snapshot error:", err));
+
+            // 4. Gifts Listener
+            const giftsRef = collection(db, 'artifacts', appId, 'public', 'data', 'gifts');
+            onSnapshot(giftsRef, (snap) => {
+                giftsData = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                renderBucketList();
+                renderAdminTables();
+            }, (err) => console.error("Gifts snapshot error:", err));
+
+            // 5. Bucket List Listener
+            const bucketRef = collection(db, 'artifacts', appId, 'public', 'data', 'bucketList');
+            onSnapshot(bucketRef, async (snap) => {
+                if (snap.empty) {
+                    // Seed default bucket list items once
+                    for (const item of DEFAULT_BUCKET_LIST) {
+                        await addDoc(bucketRef, item);
+                    }
+                } else {
+                    bucketListData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderBucketList();
+                    renderAdminBucketList();
+                }
+            }, (err) => console.error("BucketList snapshot error:", err));
+        }
+
+        // ==================== UI RENDERING ====================
+        function renderAll() {
+            renderSettingsUI();
+            renderBucketList();
+            renderAdminTables();
+            renderAdminBucketList();
+        }
+
+        function renderSettingsUI() {
+            // Cover & Hero
+            document.getElementById('cover-couple-names').textContent = appSettings.coupleNames;
+            document.getElementById('cover-wedding-date').textContent = appSettings.weddingDate;
+            document.getElementById('cover-bg-img').src = appSettings.coverPhoto;
+
+            document.getElementById('hero-couple-names').textContent = appSettings.coupleNames;
+            document.getElementById('hero-wedding-date').textContent = appSettings.weddingDate;
+            document.getElementById('hero-couple-photo').src = appSettings.couplePhoto;
+            document.getElementById('hero-welcome-quote').textContent = `"${appSettings.welcomeQuote}"`;
+            document.getElementById('footer-hosts-note').textContent = appSettings.hostsNote;
+
+            // Audio URL
+            const audioEl = document.getElementById('bg-audio');
+            if (appSettings.musicUrl && audioEl.src !== appSettings.musicUrl) {
+                audioEl.src = appSettings.musicUrl;
+            }
+
+            // Family Grids
+            const groomGrid = document.getElementById('groom-family-grid');
+            const brideGrid = document.getElementById('bride-family-grid');
+            groomGrid.innerHTML = '';
+            brideGrid.innerHTML = '';
+
+            (appSettings.familyMembers || []).forEach(member => {
+                const card = `
+                    <div class="flex flex-col items-center text-center group">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-royalGold via-royalGoldLight to-royalGold shadow-md group-hover:scale-105 transition-transform">
+                            <img src="${member.photo}" onerror="this.src='https://placehold.co/200x200/4A0404/D4AF37?text=Family'" 
+                                alt="${member.name}" class="w-full h-full rounded-full object-cover border-2 border-white">
+                        </div>
+                        <h5 class="font-playfair font-bold text-royalMaroon text-sm sm:text-base mt-3 leading-tight">${member.name}</h5>
+                        <span class="mt-1 px-2.5 py-0.5 rounded-full bg-royalCream border border-royalGold/40 text-[11px] font-medium text-royalMaroon/80">
+                            ${member.relation}
+                        </span>
+                    </div>
+                `;
+                if (member.side === 'groom') groomGrid.innerHTML += card;
+                else brideGrid.innerHTML += card;
+            });
+
+            // Events Grid
+            const eventsGrid = document.getElementById('events-grid');
+            eventsGrid.innerHTML = (appSettings.events || []).map(ev => `
+                <div class="bg-white rounded-3xl p-6 sm:p-7 royal-border shadow-md hover:shadow-xl transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-cinzel text-xl font-bold text-royalMaroon">${ev.title}</h4>
+                            <i class="fa-solid fa-calendar-day text-royalGold text-lg"></i>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p class="flex items-start gap-2.5"><i class="fa-regular fa-calendar text-royalGold mt-1"></i> <span><strong>Date:</strong> ${ev.date}</span></p>
+                            <p class="flex items-start gap-2.5"><i class="fa-regular fa-clock text-royalGold mt-1"></i> <span><strong>Time:</strong> ${ev.time}</span></p>
+                            <p class="flex items-start gap-2.5"><i class="fa-solid fa-utensils text-royalGold mt-1"></i> <span>${ev.lunch}</span></p>
+                            <p class="flex items-start gap-2.5"><i class="fa-solid fa-location-dot text-royalGold mt-1"></i> <span><strong>${ev.venue}</strong>, ${ev.address}</span></p>
+                        </div>
+                    </div>
+                    <a href="${ev.mapUrl}" target="_blank" rel="noopener noreferrer" 
+                        class="mt-5 w-full py-2.5 rounded-xl bg-royalMaroon text-royalGold font-semibold text-xs uppercase tracking-wider text-center hover:bg-royalMaroonDark transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-map-location-dot"></i> View on Maps
+                    </a>
+                </div>
+            `).join('');
+
+            populateAdminMediaForms();
+        }
+
+        function renderBucketList() {
+            const grid = document.getElementById('bucket-list-grid');
+            grid.innerHTML = bucketListData.map(item => {
+                const funded = giftsData
+                    .filter(g => g.itemId === item.id)
+                    .reduce((sum, g) => sum + Number(g.amount || 0), 0);
+                const target = Number(item.targetAmount || 1);
+                const pct = Math.min(100, Math.round((funded / target) * 100));
+                const remaining = Math.max(0, target - funded);
+
+                return `
+                    <div class="bg-white rounded-3xl p-6 royal-border shadow-md flex flex-col justify-between hover:-translate-y-1 transition-transform">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="w-12 h-12 rounded-2xl bg-royalCream border border-royalGold/50 text-royalMaroon flex items-center justify-center text-xl">
+                                    <i class="fa-solid ${item.icon || 'fa-gift'}"></i>
+                                </div>
+                                <span class="font-cinzel font-bold text-lg text-royalMaroon">₹${target.toLocaleString('en-IN')}</span>
+                            </div>
+                            <h4 class="font-playfair font-bold text-lg text-royalMaroon">${item.name}</h4>
+                            <p class="text-xs text-gray-500 mt-1 mb-4">${item.description || 'Contribute towards our new home.'}</p>
+
+                            <!-- Progress Bar -->
+                            <div class="mb-2">
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-emerald-700">₹${funded.toLocaleString('en-IN')} funded</span>
+                                    <span class="text-royalMaroon">${pct}%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-royalCream rounded-full overflow-hidden border border-royalGold/30">
+                                    <div class="h-full bg-gradient-to-r from-royalGold to-amber-500 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="openGiftModal('${item.id}', '${item.name.replace(/'/g, "\\'")}', ${remaining})"
+                            class="mt-5 w-full py-2.5 rounded-xl ${pct >= 100 ? 'bg-emerald-700 text-white' : 'gold-btn'} font-cinzel font-bold text-xs uppercase tracking-wider">
+                            ${pct >= 100 ? '<i class="fa-solid fa-check mr-1"></i> Fully Funded (Add More)' : '<i class="fa-solid fa-hand-holding-heart mr-1"></i> Contribute / Sponsor'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== COVER REVEAL & MUSIC ====================
+        window.revealInvitation = function() {
+            document.getElementById('cover-screen').classList.add('revealed');
+            document.getElementById('main-invitation').classList.remove('hidden');
+            document.getElementById('music-toggle-btn').classList.remove('hidden');
+            startMusic();
+            initScrollObserver();
+        };
+
+        async function startMusic() {
+            const audioEl = document.getElementById('bg-audio');
+            const icon = document.getElementById('music-icon');
+            isMusicPlaying = true;
+            icon.className = 'fa-solid fa-volume-high text-lg animate-pulse';
+
+            if (appSettings.musicUrl) {
+                try {
+                    audioEl.src = appSettings.musicUrl;
+                    await audioEl.play();
+                    return;
+                } catch (e) {
+                    console.warn("Audio URL play failed, falling back to Royal Synth:", e);
+                }
+            }
+
+            // Built-in Royal Indian Ambient Synth (Tone.js)
+            try {
+                await Tone.start();
+                if (!toneSynth) {
+                    toneSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.8, decay: 0.4, sustain: 0.6, release: 2.0 }
+                    }).toDestination();
+                    toneSynth.volume.value = -16;
+
+                    // Raga Yaman inspired gentle notes
+                    const notes = ["C4", "E4", "F#4", "G4", "B4", "G4", "E4", "D4"];
+                    let step = 0;
+                    toneLoop = new Tone.Loop(time => {
+                        toneSynth.triggerAttackRelease(notes[step % notes.length], "2n", time);
+                        step++;
+                    }, "1.5s");
+                }
+                Tone.Transport.start();
+                toneLoop.start(0);
+            } catch (err) {
+                console.warn("Tone.js start skipped:", err);
+            }
+        }
+
+        window.toggleMusic = function() {
+            const audioEl = document.getElementById('bg-audio');
+            const icon = document.getElementById('music-icon');
+
+            if (isMusicPlaying) {
+                isMusicPlaying = false;
+                icon.className = 'fa-solid fa-volume-xmark text-lg';
+                audioEl.pause();
+                if (toneLoop) toneLoop.stop();
+                Tone.Transport.pause();
+            } else {
+                startMusic();
+            }
+        };
+
+        function initScrollObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('visible');
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+        }
+
+        // ==================== GUEST MODALS & SUBMISSIONS ====================
+        window.openRsvpYesSheet = function() {
+            const modal = document.getElementById('rsvp-yes-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => modal.classList.add('bottom-sheet-open'), 10);
+        };
+
+        window.openRsvpNoModal = function() {
+            const modal = document.getElementById('rsvp-no-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.openBlessingsModal = function() {
+            const modal = document.getElementById('blessings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeModal = function(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('bottom-sheet-open');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, id === 'rsvp-yes-modal' ? 250 : 0);
+        };
+
+        window.selectHeadcount = function(num) {
+            document.getElementById('rsvp-headcount').value = num;
+            document.querySelectorAll('.hc-btn').forEach(btn => {
+                if (Number(btn.dataset.count) === num) {
+                    btn.className = 'hc-btn py-2.5 rounded-xl border-2 border-royalGold bg-royalMaroon text-royalGold font-bold';
+                } else {
+                    btn.className = 'hc-btn py-2.5 rounded-xl border border-royalGold/50 bg-white text-royalMaroon font-semibold hover:bg-royalCream';
+                }
+            });
+        };
+
+        window.submitRsvpYes = async function(e) {
+            e.preventDefault();
+            const entry = {
+                name: document.getElementById('rsvp-name').value.trim(),
+                phone: document.getElementById('rsvp-phone').value.trim(),
+                attending: true,
+                headcount: Number(document.getElementById('rsvp-headcount').value),
+                timestamp: Date.now()
+            };
+
+            if (db && currentUser) {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'rsvps'), entry);
+            } else {
+                rsvpsData.unshift(entry);
+                renderAdminTables();
+            }
+
+            e.target.reset();
+            selectHeadcount(1);
+            closeModal('rsvp-yes-modal');
+            showToast("Thank you! Your RSVP has been confirmed.", "success");
+        };
+
+        window.submitBlessing = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('blessing-name').value.trim();
+            const message = document.getElementById('blessing-message').value.trim();
+            const ts = Date.now();
+
+            if (db && currentUser) {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'blessings'), { name, message, timestamp: ts });
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'rsvps'), { name, phone: '-', attending: false, headcount: 0, timestamp: ts });
+            } else {
+                blessingsData.unshift({ name, message, timestamp: ts });
+                rsvpsData.unshift({ name, phone: '-', attending: false, headcount: 0, timestamp: ts });
+                renderAdminTables();
+            }
+
+            e.target.reset();
+            closeModal('blessings-modal');
+            showToast("Your heartfelt blessings have been received!", "success");
+        };
+
+        // ==================== GIFT & UPI QR LOGIC ====================
+        window.openGiftModal = function(itemId, itemName, remainingAmount) {
+            activeGiftItemId = itemId;
+            activeGiftItemName = itemName;
+            activeGiftRemaining = remainingAmount;
+
+            document.getElementById('gift-modal-title').textContent = itemId ? `Gift: ${itemName}` : 'Send a Wedding Gift';
+            document.getElementById('display-upi-id').textContent = appSettings.upiId || 'wedding@upi';
+
+            const toggleDiv = document.getElementById('gift-mode-toggle');
+            const amtInput = document.getElementById('gift-amount');
+
+            if (itemId) {
+                toggleDiv.classList.remove('hidden');
+                toggleDiv.classList.add('grid');
+                setGiftMode(remainingAmount > 0 ? 'full' : 'partial');
+            } else {
+                toggleDiv.classList.add('hidden');
+                toggleDiv.classList.remove('grid');
+                amtInput.value = 5001;
+                amtInput.readOnly = false;
+            }
+
+            updateUpiQr();
+            const modal = document.getElementById('gift-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.setGiftMode = function(mode) {
+            const btnFull = document.getElementById('btn-sponsor-full');
+            const btnPartial = document.getElementById('btn-sponsor-partial');
+            const amtInput = document.getElementById('gift-amount');
+
+            if (mode === 'full') {
+                btnFull.className = 'py-2 px-3 rounded-xl text-xs font-bold border-2 border-royalGold bg-royalMaroon text-royalGold';
+                btnPartial.className = 'py-2 px-3 rounded-xl text-xs font-semibold border border-royalGold/50 bg-white text-royalMaroon';
+                amtInput.value = activeGiftRemaining > 0 ? activeGiftRemaining : 5000;
+            } else {
+                btnPartial.className = 'py-2 px-3 rounded-xl text-xs font-bold border-2 border-royalGold bg-royalMaroon text-royalGold';
+                btnFull.className = 'py-2 px-3 rounded-xl text-xs font-semibold border border-royalGold/50 bg-white text-royalMaroon';
+                amtInput.value = '';
+                amtInput.focus();
+            }
+            updateUpiQr();
+        };
+
+        window.updateUpiQr = function() {
+            const upi = appSettings.upiId || 'wedding@upi';
+            const amt = document.getElementById('gift-amount').value || '';
+            const upiUri = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(appSettings.coupleNames)}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent(activeGiftItemName)}`;
+            document.getElementById('upi-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+        };
+
+        window.copyUpiId = function() {
+            const upiText = appSettings.upiId || 'wedding@upi';
+            const tempInput = document.createElement('input');
+            tempInput.value = upiText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`UPI ID (${upiText}) copied!`, "success");
+        };
+
+        window.submitGiftContribution = async function(e) {
+            e.preventDefault();
+            const entry = {
+                name: document.getElementById('gift-sender-name').value.trim(),
+                amount: Number(document.getElementById('gift-amount').value),
+                itemId: activeGiftItemId,
+                itemName: activeGiftItemName,
+                timestamp: Date.now()
+            };
+
+            if (db && currentUser) {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'gifts'), entry);
+            } else {
+                giftsData.unshift(entry);
+                renderBucketList();
+                renderAdminTables();
+            }
+
+            e.target.reset();
+            closeModal('gift-modal');
+            showToast("Thank you so much for your generous gift!", "success");
+        };
+
+        // ==================== ADMIN DASHBOARD LOGIC ====================
+        window.openAdminLoginModal = function() {
+            document.getElementById('admin-pin-input').value = '';
+            const modal = document.getElementById('admin-login-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.verifyAdminPin = function(e) {
+            e.preventDefault();
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin === '1234') {
+                closeModal('admin-login-modal');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                renderAdminTables();
+                renderAdminBucketList();
+                populateAdminMediaForms();
+            } else {
+                showToast("Incorrect PIN. Default is 1234.", "error");
+            }
+        };
+
+        window.closeAdminDashboard = function() {
+            document.getElementById('admin-dashboard').classList.add('hidden');
+        };
+
+        window.switchAdminTab = function(tabId) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                btn.className = 'admin-tab-btn px-5 py-2.5 rounded-xl font-semibold text-sm bg-white text-royalMaroon border border-royalGold/40';
+            });
+            document.getElementById('btn-' + tabId).className = 'admin-tab-btn px-5 py-2.5 rounded-xl font-semibold text-sm bg-royalMaroon text-royalGold';
+        };
+
+        window.renderAdminTables = function() {
+            // Update KPIs
+            const totalHeadcount = rsvpsData.filter(r => r.attending).reduce((s, r) => s + Number(r.headcount || 0), 0);
+            const totalGifts = giftsData.reduce((s, g) => s + Number(g.amount || 0), 0);
+
+            document.getElementById('kpi-guests').textContent = totalHeadcount;
+            document.getElementById('kpi-rsvps').textContent = rsvpsData.length;
+            document.getElementById('kpi-blessings').textContent = blessingsData.length;
+            document.getElementById('kpi-gifts').textContent = '₹' + totalGifts.toLocaleString('en-IN');
+
+            // RSVPs Table
+            const queryText = (document.getElementById('rsvp-search')?.value || '').toLowerCase();
+            const filteredRsvps = rsvpsData.filter(r =>
+                (r.name || '').toLowerCase().includes(queryText) || (r.phone || '').toLowerCase().includes(queryText)
+            );
+            document.getElementById('admin-rsvp-tbody').innerHTML = filteredRsvps.length ? filteredRsvps.map(r => `
+                <tr class="hover:bg-royalCream/50">
+                    <td class="p-3 font-medium text-royalMaroon">${r.name}</td>
+                    <td class="p-3">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${r.attending ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${r.attending ? 'Attending' : 'Not Attending'}
+                        </span>
+                    </td>
+                    <td class="p-3 font-bold">${r.headcount || 0}</td>
+                    <td class="p-3 text-gray-600">${r.phone || '-'}</td>
+                    <td class="p-3 text-xs text-gray-500">${r.timestamp ? new Date(r.timestamp).toLocaleString() : '-'}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="5" class="p-4 text-center text-gray-400">No RSVP responses yet.</td></tr>`;
+
+            // Blessings List
+            document.getElementById('admin-blessings-list').innerHTML = blessingsData.length ? blessingsData.map(b => `
+                <div class="p-4 rounded-xl bg-royalCream/60 border border-royalGold/30">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-bold text-royalMaroon text-sm">${b.name}</span>
+                        <span class="text-[11px] text-gray-400">${b.timestamp ? new Date(b.timestamp).toLocaleDateString() : ''}</span>
+                    </div>
+                    <p class="text-sm text-gray-700 italic">"${b.message}"</p>
+                </div>
+            `).join('') : `<p class="text-sm text-gray-400">No blessings received yet.</p>`;
+
+            // Gifts Table
+            document.getElementById('admin-gifts-tbody').innerHTML = giftsData.length ? giftsData.map(g => `
+                <tr class="hover:bg-royalCream/50">
+                    <td class="p-3 font-medium text-royalMaroon">${g.name}</td>
+                    <td class="p-3 font-bold text-emerald-700">₹${Number(g.amount || 0).toLocaleString('en-IN')}</td>
+                    <td class="p-3 text-gray-700">${g.itemName || 'General Gift'}</td>
+                    <td class="p-3 text-xs text-gray-500">${g.timestamp ? new Date(g.timestamp).toLocaleString() : '-'}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="4" class="p-4 text-center text-gray-400">No gift contributions yet.</td></tr>`;
+        };
+
+        function renderAdminBucketList() {
+            const container = document.getElementById('admin-bucket-list');
+            container.innerHTML = bucketListData.map(item => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-royalCream/50 border border-royalGold/30">
+                    <div>
+                        <p class="font-bold text-royalMaroon text-sm">${item.name} — ₹${Number(item.targetAmount).toLocaleString('en-IN')}</p>
+                        <p class="text-xs text-gray-500">${item.description || ''}</p>
+                    </div>
+                    <button onclick="deleteBucketItem('${item.id}')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 text-xs font-semibold">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.addBucketItem = async function(e) {
+            e.preventDefault();
+            const newItem = {
+                name: document.getElementById('new-item-name').value.trim(),
+                targetAmount: Number(document.getElementById('new-item-price').value),
+                description: document.getElementById('new-item-desc').value.trim(),
+                icon: 'fa-gift'
+            };
+            if (db && currentUser) {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'bucketList'), newItem);
+            } else {
+                bucketListData.push({ id: 'local-' + Date.now(), ...newItem });
+                renderBucketList();
+                renderAdminBucketList();
+            }
+            e.target.reset();
+            showToast("Bucket list item added!", "success");
+        };
+
+        window.deleteBucketItem = async function(id) {
+            if (db && currentUser) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bucketList', id));
+            } else {
+                bucketListData = bucketListData.filter(i => i.id !== id);
+                renderBucketList();
+                renderAdminBucketList();
+            }
+            showToast("Item removed.", "success");
+        };
+
+        window.saveUpiSetting = async function() {
+            appSettings.upiId = document.getElementById('admin-upi-input').value.trim() || 'wedding@upi';
+            await persistSettings();
+            showToast("UPI ID updated live!", "success");
+        };
+
+        // ==================== ADMIN MEDIA & CONTENT MANAGER ====================
+        function populateAdminMediaForms() {
+            document.getElementById('admin-upi-input').value = appSettings.upiId || '';
+            document.getElementById('edit-couple-names').value = appSettings.coupleNames || '';
+            document.getElementById('edit-wedding-date').value = appSettings.weddingDate || '';
+            document.getElementById('edit-welcome-quote').value = appSettings.welcomeQuote || '';
+            document.getElementById('edit-cover-photo').value = appSettings.coverPhoto || '';
+            document.getElementById('edit-couple-photo').value = appSettings.couplePhoto || '';
+            document.getElementById('edit-music-url').value = appSettings.musicUrl || '';
+            document.getElementById('edit-hosts-note').value = appSettings.hostsNote || '';
+
+            // Family Editor
+            const famEditor = document.getElementById('admin-family-editor');
+            famEditor.innerHTML = (appSettings.familyMembers || []).map((m, i) => `
+                <div class="p-3 rounded-xl bg-royalCream/50 border border-royalGold/30 space-y-2">
+                    <div class="flex justify-between text-xs font-bold text-royalMaroon uppercase">
+                        <span>${m.side} Side</span>
+                        <span>${m.relation}</span>
+                    </div>
+                    <input type="text" id="fam-name-${i}" value="${m.name}" placeholder="Name" class="w-full px-3 py-1.5 rounded-lg border border-royalGold/40 text-sm">
+                    <input type="text" id="fam-rel-${i}" value="${m.relation}" placeholder="Relation" class="w-full px-3 py-1.5 rounded-lg border border-royalGold/40 text-sm">
+                    <div class="flex gap-2">
+                        <input type="text" id="fam-photo-${i}" value="${m.photo}" placeholder="Photo URL" class="flex-1 px-3 py-1.5 rounded-lg border border-royalGold/40 text-xs">
+                        <label class="px-2.5 py-1.5 rounded-lg bg-white border border-royalGold text-xs font-semibold text-royalMaroon cursor-pointer">
+                            <i class="fa-solid fa-upload"></i>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'fam-photo-${i}')">
+                        </label>
+                    </div>
+                </div>
+            `).join('');
+
+            // Events Editor
+            const evEditor = document.getElementById('admin-events-editor');
+            evEditor.innerHTML = (appSettings.events || []).map((ev, i) => `
+                <div class="p-3 rounded-xl bg-royalCream/50 border border-royalGold/30 space-y-2">
+                    <input type="text" id="ev-title-${i}" value="${ev.title}" placeholder="Event Title" class="w-full px-3 py-1.5 rounded-lg border border-royalGold/40 text-sm font-bold text-royalMaroon">
+                    <input type="text" id="ev-date-${i}" value="${ev.date}" placeholder="Date" class="w-full px-3 py-1.5 rounded-lg border border-royalGold/40 text-xs">
+                    <input type="text" id="ev-time-${i}" value="${ev.time}" placeholder="Time" class="w-full px-3 py-1.5 rounded-lg border border-royalGold/40 text-xs">
+                    <input type="text" id="ev-lunch-${i}" value="${ev.lunch}" placeholder="Lunch/Dinner Timings" class="w-full px-3 py-1.5 rounded-lg border border-royalGold/40 text-xs">
+                    <input type="text" id="ev-venue-${i}" value="${ev.venue}" placeholder="Venue Name" class="w-full px-3 py-1.5 rounded-lg border border-royalGold/40 text-xs">
+                    <input type="text" id="ev-addr-${i}" value="${ev.address}" placeholder="Address" class="w-full px-3 py-1.5 rounded-lg border border-royalGold/40 text-xs">
+                </div>
+            `).join('');
+        }
+
+        // Compress uploaded image via Canvas so it safely fits Firestore document limits
+        window.handleImageUpload = function(event, targetInputId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 600;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxDim) { h *= maxDim / w; w = maxDim; }
+                    else if (h > maxDim) { w *= maxDim / h; h = maxDim; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                    document.getElementById(targetInputId).value = dataUrl;
+                    showToast("Photo ready! Click Save to publish.", "success");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.saveMainSettings = async function() {
+            appSettings.coupleNames = document.getElementById('edit-couple-names').value.trim();
+            appSettings.weddingDate = document.getElementById('edit-wedding-date').value.trim();
+            appSettings.welcomeQuote = document.getElementById('edit-welcome-quote').value.trim();
+            appSettings.coverPhoto = document.getElementById('edit-cover-photo').value.trim();
+            appSettings.couplePhoto = document.getElementById('edit-couple-photo').value.trim();
+            appSettings.musicUrl = document.getElementById('edit-music-url').value.trim();
+            appSettings.hostsNote = document.getElementById('edit-hosts-note').value.trim();
+            await persistSettings();
+            showToast("General settings saved & published!", "success");
+        };
+
+        window.saveFamilySettings = async function() {
+            appSettings.familyMembers = appSettings.familyMembers.map((m, i) => ({
+                ...m,
+                name: document.getElementById(`fam-name-${i}`).value.trim(),
+                relation: document.getElementById(`fam-rel-${i}`).value.trim(),
+                photo: document.getElementById(`fam-photo-${i}`).value.trim()
+            }));
+            await persistSettings();
+            showToast("Family details updated live!", "success");
+        };
+
+        window.saveEventsSettings = async function() {
+            appSettings.events = appSettings.events.map((ev, i) => ({
+                ...ev,
+                title: document.getElementById(`ev-title-${i}`).value.trim(),
+                date: document.getElementById(`ev-date-${i}`).value.trim(),
+                time: document.getElementById(`ev-time-${i}`).value.trim(),
+                lunch: document.getElementById(`ev-lunch-${i}`).value.trim(),
+                venue: document.getElementById(`ev-venue-${i}`).value.trim(),
+                address: document.getElementById(`ev-addr-${i}`).value.trim()
+            }));
+            await persistSettings();
+            showToast("Events & Venues updated live!", "success");
+        };
+
+        async function persistSettings() {
+            renderSettingsUI();
+            if (db && currentUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main'), appSettings);
+            }
+        }
+
+        // ==================== TOAST HELPER ====================
+        window.showToast = function(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-2xl shadow-xl text-sm font-medium text-white flex items-center gap-2 transition-all duration-300 ${type === 'error' ? 'bg-red-700' : 'bg-royalMaroon border border-royalGold'}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-royalGold'}"></i> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        };
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', initFirebase);
+    </script>
+</body>
+</html>
